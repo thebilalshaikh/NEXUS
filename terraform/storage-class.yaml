@@ -1,0 +1,7 @@
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata: {name: nexus-ebs}
+provisioner: ebs.csi.eks.amazonaws.com
+parameters: {type: gp3, encrypted: "true"}
+volumeBindingMode: WaitForFirstConsumer
+reclaimPolicy: Delete

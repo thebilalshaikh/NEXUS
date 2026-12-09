@@ -1,0 +1,140 @@
+{
+  "apiVersion": "argoproj.io/v1alpha1",
+  "kind": "Rollout",
+  "metadata": {
+    "name": "inventory"
+  },
+  "spec": {
+    "replicas": 2,
+    "selector": {
+      "matchLabels": {
+        "app": "inventory"
+      }
+    },
+    "template": {
+      "metadata": {
+        "labels": {
+          "app": "inventory"
+        }
+      },
+      "spec": {
+        "automountServiceAccountToken": false,
+        "securityContext": {
+          "seccompProfile": {
+            "type": "RuntimeDefault"
+          }
+        },
+        "containers": [
+          {
+            "name": "inventory",
+            "image": "nexus/inventory:dev",
+            "ports": [
+              {
+                "name": "http",
+                "containerPort": 8080
+              }
+            ],
+            "securityContext": {
+              "runAsNonRoot": true,
+              "allowPrivilegeEscalation": false,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              }
+            },
+            "resources": {
+              "requests": {
+                "cpu": "50m",
+                "memory": "48Mi"
+              },
+              "limits": {
+                "cpu": "1",
+                "memory": "256Mi"
+              }
+            },
+            "readinessProbe": {
+              "httpGet": {
+                "path": "/ready",
+                "port": 8080
+              }
+            },
+            "livenessProbe": {
+              "httpGet": {
+                "path": "/live",
+                "port": 8080
+              }
+            },
+            "env": [
+              {
+                "name": "DATABASE_URL",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "database",
+                    "key": "url"
+                  }
+                }
+              },
+              {
+                "name": "POD_REVISION",
+                "valueFrom": {
+                  "fieldRef": {
+                    "fieldPath": "metadata.labels['rollouts-pod-template-hash']"
+                  }
+                }
+              },
+              {
+                "name": "DEMO_FAULT",
+                "value": "false"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "strategy": {
+      "canary": {
+        "stableService": "inventory-stable",
+        "canaryService": "inventory-canary",
+        "trafficRouting": {
+          "plugins": {
+            "argoproj-labs/gatewayAPI": {
+              "httpRoute": "inventory",
+              "namespace": "nexus"
+            }
+          }
+        },
+        "steps": [
+          {
+            "setWeight": 10
+          },
+          {
+            "pause": {
+              "duration": "90s"
+            }
+          },
+          {
+            "analysis": {
+              "templates": [
+                {
+                  "templateName": "inventory-health"
+                }
+              ],
+              "args": [
+                {
+                  "name": "revision",
+                  "valueFrom": {
+                    "podTemplateHashValue": "Latest"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "setWeight": 100
+          }
+        ]
+      }
+    }
+  }
+}

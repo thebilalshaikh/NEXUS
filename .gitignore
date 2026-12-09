@@ -1,0 +1,10 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+.terraform/
+*.tfstate*
+*.tfplan
+terraform.tfvars
+node_modules/
+evidence-local/

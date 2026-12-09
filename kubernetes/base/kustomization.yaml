@@ -1,0 +1,34 @@
+{
+  "apiVersion": "kustomize.config.k8s.io/v1beta1",
+  "kind": "Kustomization",
+  "resources": [
+    "frontend.yaml",
+    "frontend-svc.yaml",
+    "order.yaml",
+    "order-svc.yaml",
+    "inventory.yaml",
+    "inventory-stable-svc.yaml",
+    "inventory-canary-svc.yaml",
+    "gateway.yaml",
+    "inventory-route.yaml",
+    "order-route.yaml",
+    "frontend-route.yaml",
+    "analysis.yaml",
+    "hpa.yaml",
+    "monitor.yaml",
+    "dbservice.yaml",
+    "db.yaml",
+    "db-policy.yaml",
+    "api-policy.yaml",
+    "rbac.yaml",
+    "binding.yaml"
+  ],
+  "configMapGenerator": [
+    {
+      "name": "schema",
+      "files": [
+        "schema.sql"
+      ]
+    }
+  ]
+}

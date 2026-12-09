@@ -1,0 +1,19 @@
+{
+  "apiVersion": "rbac.authorization.k8s.io/v1",
+  "kind": "RoleBinding",
+  "metadata": {
+    "name": "gateway-weights"
+  },
+  "roleRef": {
+    "apiGroup": "rbac.authorization.k8s.io",
+    "kind": "Role",
+    "name": "gateway-weights"
+  },
+  "subjects": [
+    {
+      "kind": "ServiceAccount",
+      "namespace": "argo-rollouts",
+      "name": "argo-rollouts"
+    }
+  ]
+}

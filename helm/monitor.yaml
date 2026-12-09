@@ -1,0 +1,11 @@
+prometheus:
+  prometheusSpec:
+    retention: 6h
+    podMonitorSelectorNilUsesHelmValues: false
+grafana:
+  additionalDataSources:
+    - name: Loki
+      type: loki
+      access: proxy
+      url: http://loki-gateway.monitoring.svc
+alertmanager: {enabled: false}

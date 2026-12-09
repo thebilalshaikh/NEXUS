@@ -1,0 +1,32 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata: {name: nexus, namespace: argocd}
+spec:
+  project: default
+  source:
+    repoURL: REPO_URL
+    targetRevision: main
+    path: kubernetes/overlays/ENVIRONMENT
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: nexus
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    syncOptions: [RespectIgnoreDifferences=true]
+  ignoreDifferences:
+    - group: argoproj.io
+      kind: Rollout
+      name: inventory
+      jsonPointers: [/spec/replicas]
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: inventory
+      jqPathExpressions: ['.spec.rules[].backendRefs[].weight']
+    - group: ""
+      kind: Service
+      name: inventory-canary
+      jsonPointers: [/spec/selector/rollouts-pod-template-hash]
+    - group: ""
+      kind: Service
+      name: inventory-stable
+      jsonPointers: [/spec/selector/rollouts-pod-template-hash]

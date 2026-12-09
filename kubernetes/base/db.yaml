@@ -1,0 +1,120 @@
+{
+  "apiVersion": "apps/v1",
+  "kind": "StatefulSet",
+  "metadata": {
+    "name": "db"
+  },
+  "spec": {
+    "serviceName": "db",
+    "replicas": 1,
+    "selector": {
+      "matchLabels": {
+        "app": "db"
+      }
+    },
+    "template": {
+      "metadata": {
+        "labels": {
+          "app": "db"
+        }
+      },
+      "spec": {
+        "automountServiceAccountToken": false,
+        "securityContext": {
+          "fsGroup": 70
+        },
+        "containers": [
+          {
+            "name": "db",
+            "image": "postgres:16-alpine",
+            "securityContext": {
+              "runAsUser": 70,
+              "runAsGroup": 70,
+              "allowPrivilegeEscalation": false
+            },
+            "env": [
+              {
+                "name": "POSTGRES_DB",
+                "value": "nexus"
+              },
+              {
+                "name": "PGDATA",
+                "value": "/data/pgdata"
+              },
+              {
+                "name": "POSTGRES_PASSWORD",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "database",
+                    "key": "password"
+                  }
+                }
+              }
+            ],
+            "resources": {
+              "requests": {
+                "cpu": "100m",
+                "memory": "96Mi"
+              },
+              "limits": {
+                "cpu": "1",
+                "memory": "256Mi"
+              }
+            },
+            "ports": [
+              {
+                "containerPort": 5432
+              }
+            ],
+            "readinessProbe": {
+              "exec": {
+                "command": [
+                  "pg_isready",
+                  "-U",
+                  "postgres",
+                  "-d",
+                  "nexus"
+                ]
+              }
+            },
+            "volumeMounts": [
+              {
+                "name": "data",
+                "mountPath": "/data"
+              },
+              {
+                "name": "schema",
+                "mountPath": "/docker-entrypoint-initdb.d"
+              }
+            ]
+          }
+        ],
+        "volumes": [
+          {
+            "name": "schema",
+            "configMap": {
+              "name": "schema"
+            }
+          }
+        ]
+      }
+    },
+    "volumeClaimTemplates": [
+      {
+        "metadata": {
+          "name": "data"
+        },
+        "spec": {
+          "accessModes": [
+            "ReadWriteOnce"
+          ],
+          "resources": {
+            "requests": {
+              "storage": "1Gi"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

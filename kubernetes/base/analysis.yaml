@@ -1,0 +1,42 @@
+{
+  "apiVersion": "argoproj.io/v1alpha1",
+  "kind": "AnalysisTemplate",
+  "metadata": {
+    "name": "inventory-health"
+  },
+  "spec": {
+    "args": [
+      {
+        "name": "revision"
+      }
+    ],
+    "metrics": [
+      {
+        "name": "volume",
+        "count": 3,
+        "interval": "30s",
+        "failureLimit": 0,
+        "successCondition": "result[0] >= 15",
+        "provider": {
+          "prometheus": {
+            "address": "http://monitor-kube-prometheus-st-prometheus.monitoring:9090",
+            "query": "(sum(increase(nexus_requests_total{namespace=\"nexus\",service=\"inventory\",revision=\"{{args.revision}}\"}[90s])) or vector(0))"
+          }
+        }
+      },
+      {
+        "name": "errors",
+        "count": 3,
+        "interval": "30s",
+        "failureLimit": 0,
+        "successCondition": "result[0] < 0.05",
+        "provider": {
+          "prometheus": {
+            "address": "http://monitor-kube-prometheus-st-prometheus.monitoring:9090",
+            "query": "(sum(increase(nexus_requests_total{namespace=\"nexus\",service=\"inventory\",revision=\"{{args.revision}}\",status=~\"5..\"}[90s])) or vector(0)) / clamp_min((sum(increase(nexus_requests_total{namespace=\"nexus\",service=\"inventory\",revision=\"{{args.revision}}\"}[90s])) or vector(0)),1)"
+          }
+        }
+      }
+    ]
+  }
+}

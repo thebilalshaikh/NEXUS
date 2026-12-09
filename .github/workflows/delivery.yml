@@ -1,0 +1,77 @@
+name: NEXUS delivery
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: |
+          python -m pip install pytest
+          python tests/check_platform.py
+          docker compose -p nexus up -d --build
+          curl -fsS --retry 30 --retry-all-errors --retry-delay 2 http://localhost:8080/api/inventory
+          python -m pytest -q tests/test_delivery.py
+          for s in inventory order frontend; do
+            docker tag "$(docker compose -p nexus images -q "$s" | head -1)" "nexus/$s:verified"
+          done
+      - uses: aquasecurity/trivy-action@0.33.1
+        with: {image-ref: 'nexus/inventory:verified', severity: CRITICAL, exit-code: '1', ignore-unfixed: false}
+      - uses: aquasecurity/trivy-action@0.33.1
+        with: {image-ref: 'nexus/order:verified', severity: CRITICAL, exit-code: '1', ignore-unfixed: false}
+      - uses: aquasecurity/trivy-action@0.33.1
+        with: {image-ref: 'nexus/frontend:verified', severity: CRITICAL, exit-code: '1', ignore-unfixed: false}
+      - run: |
+          kubectl kustomize kubernetes/overlays/local >/dev/null
+          kubectl kustomize kubernetes/overlays/eks >/dev/null
+          docker save nexus/{inventory,order,frontend}:verified | gzip > images.tar.gz
+      - uses: actions/upload-artifact@v4
+        with: {name: scanned-images, path: images.tar.gz, retention-days: 1}
+      - if: always()
+        run: docker compose -p nexus down -v
+  release:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.AWS_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    concurrency: {group: nexus-publish, cancel-in-progress: false}
+    permissions: {contents: write, id-token: write}
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - uses: actions/download-artifact@v4
+        with: {name: scanned-images}
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+        run: |
+          [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]] || { echo 'Superseded release'; exit 0; }
+          docker load -i images.tar.gz
+          for service in inventory order frontend; do
+            repo="nexus/$service"
+            digest=$(aws ecr describe-images --repository-name "$repo" --image-ids imageTag="$GITHUB_SHA" --query 'imageDetails[0].imageDigest' --output text 2>/dev/null || true)
+            if [[ -z "$digest" ]]; then
+              docker tag "$repo:verified" "$REGISTRY/$repo:$GITHUB_SHA"
+              docker push "$REGISTRY/$repo:$GITHUB_SHA"
+              digest=$(aws ecr describe-images --repository-name "$repo" --image-ids imageTag="$GITHUB_SHA" --query 'imageDetails[0].imageDigest' --output text)
+            fi
+            [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+            python scripts/promote.py "$service" "$REGISTRY/$repo" "$digest"
+          done
+          git config user.name "nexus-delivery[bot]"
+          git config user.email "nexus-delivery@users.noreply.github.com"
+          git add kubernetes/overlays/eks/kustomization.yaml
+          git diff --cached --quiet || { git commit -m "Promote scanned images for $GITHUB_SHA"; git push origin HEAD:main; }

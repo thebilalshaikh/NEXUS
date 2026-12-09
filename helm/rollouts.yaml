@@ -1,0 +1,14 @@
+controller:
+  fullnameOverride: argo-rollouts
+  initContainers:
+    - name: install-gateway-plugin
+      image: ghcr.io/argoproj-labs/rollouts-plugin-trafficrouter-gatewayapi:v0.5.0
+      command: [sh, -ec, "cp /bin/rollouts-plugin-trafficrouter-gatewayapi /plugins/"]
+      volumeMounts: [{name: plugins, mountPath: /plugins}]
+  volumes: [{name: plugins, emptyDir: {}}]
+  volumeMounts: [{name: plugins, mountPath: /plugins}]
+  trafficRouterPlugins:
+    - name: argoproj-labs/gatewayAPI
+      location: file:///plugins/rollouts-plugin-trafficrouter-gatewayapi
+  serviceAccount:
+    name: argo-rollouts
