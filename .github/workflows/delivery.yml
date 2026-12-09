@@ -22,11 +22,11 @@ jobs:
           for s in inventory order frontend; do
             docker tag "$(docker compose -p nexus images -q "$s" | head -1)" "nexus/$s:verified"
           done
-      - uses: aquasecurity/trivy-action@0.33.1
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
         with: {image-ref: 'nexus/inventory:verified', severity: CRITICAL, exit-code: '1', ignore-unfixed: false}
-      - uses: aquasecurity/trivy-action@0.33.1
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
         with: {image-ref: 'nexus/order:verified', severity: CRITICAL, exit-code: '1', ignore-unfixed: false}
-      - uses: aquasecurity/trivy-action@0.33.1
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
         with: {image-ref: 'nexus/frontend:verified', severity: CRITICAL, exit-code: '1', ignore-unfixed: false}
       - run: |
           kubectl kustomize kubernetes/overlays/local >/dev/null
