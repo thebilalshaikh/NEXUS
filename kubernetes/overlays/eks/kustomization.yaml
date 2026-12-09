@@ -8,18 +8,18 @@
   "images": [
     {
       "name": "nexus/inventory",
-      "newName": "nexus/inventory",
-      "newTag": "dev"
+      "newName": "291761344179.dkr.ecr.eu-west-1.amazonaws.com/nexus/inventory",
+      "digest": "sha256:a8cd13b1efb9176f261535fdc031115538e11d311e841147afddbecb05455c64"
     },
     {
       "name": "nexus/frontend",
-      "newName": "nexus/frontend",
-      "newTag": "dev"
+      "newName": "291761344179.dkr.ecr.eu-west-1.amazonaws.com/nexus/frontend",
+      "digest": "sha256:e7c891c9d0ab87b54449152e3c0bed3677d25730bf4af1af9cede6033b86e89f"
     },
     {
       "name": "nexus/order",
-      "newName": "nexus/order",
-      "newTag": "dev"
+      "newName": "291761344179.dkr.ecr.eu-west-1.amazonaws.com/nexus/order",
+      "digest": "sha256:bf3389a9aefc49c016f143b3d1e7d03009ee19c8dcffbc629d0c834be596f02b"
     }
   ],
   "patches": [
