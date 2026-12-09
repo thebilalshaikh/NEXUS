@@ -1,25 +1,25 @@
 {
-  "apiVersion": "kustomize.config.k8s.io/v1beta1",
-  "kind": "Kustomization",
-  "namespace": "nexus",
-  "resources": [
-    "../../base"
-  ],
-  "images": [
-    {
-      "name": "nexus/inventory",
-      "newName": "nexus/inventory",
-      "newTag": "dev"
-    },
-    {
-      "name": "nexus/frontend",
-      "newName": "nexus/frontend",
-      "newTag": "dev"
-    },
-    {
-      "name": "nexus/order",
-      "newName": "nexus/order",
-      "newTag": "dev"
-    }
-  ]
+    "apiVersion":  "kustomize.config.k8s.io/v1beta1",
+    "kind":  "Kustomization",
+    "namespace":  "nexus",
+    "resources":  [
+                      "../../base"
+                  ],
+    "images":  [
+                   {
+                       "name":  "nexus/inventory",
+                       "newName":  "nexus/inventory",
+                       "newTag":  "v2"
+                   },
+                   {
+                       "name":  "nexus/frontend",
+                       "newName":  "nexus/frontend",
+                       "newTag":  "dev"
+                   },
+                   {
+                       "name":  "nexus/order",
+                       "newName":  "nexus/order",
+                       "newTag":  "dev"
+                   }
+               ]
 }
