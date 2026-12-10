@@ -31,6 +31,14 @@
                                        "kind":  "Rollout"
                                    },
                         "patch":  "[{\"op\":\"test\",\"path\":\"/spec/template/spec/containers/0/env/2/name\",\"value\":\"DEMO_FAULT\"},{\"op\":\"replace\",\"path\":\"/spec/template/spec/containers/0/env/2/value\",\"value\":\"true\"}]"
+                    },
+                    {
+                        "target":  {
+                                       "group":  "autoscaling",
+                                       "name":  "inventory",
+                                       "kind":  "HorizontalPodAutoscaler"
+                                   },
+                        "patch":  "[{\"op\":\"replace\",\"path\":\"/spec/maxReplicas\",\"value\":3}]"
                     }
                 ]
 }
