@@ -9,17 +9,17 @@
     {
       "name": "nexus/inventory",
       "newName": "291761344179.dkr.ecr.eu-west-1.amazonaws.com/nexus/inventory",
-      "digest": "sha256:3008cc1e7ed06be2ceecdc1f9c6bf38ea7ec8d60e0f80212149d44b3460ab4c4"
+      "digest": "sha256:4384aed3b3fa7c8cfd063d8a2482936bcae4339ffce5070ee4a94289fc912ba6"
     },
     {
       "name": "nexus/frontend",
       "newName": "291761344179.dkr.ecr.eu-west-1.amazonaws.com/nexus/frontend",
-      "digest": "sha256:441fc0dca7011cc2da1191d5c8ec41c55facbee28f5a5576cf9f8b81f9f21ea3"
+      "digest": "sha256:8451777e4ffa86f5c9a742ed2f6cd04a3df583df0dcdc84c5a4a25a40b7f4b8b"
     },
     {
       "name": "nexus/order",
       "newName": "291761344179.dkr.ecr.eu-west-1.amazonaws.com/nexus/order",
-      "digest": "sha256:b106ea29b4b30e604579ddf152c1546c89cd8a6870988fef7a422bf90c2f4f0e"
+      "digest": "sha256:8d1b6bcf286c3cc16982c27619f7a7d77cbbb1b76c01cb7aed2608cf96b6168e"
     }
   ],
   "patches": [
