@@ -13,6 +13,12 @@ loki:
 singleBinary:
   replicas: 1
   persistence: {enabled: false}
+  extraVolumes:
+    - name: loki-data
+      emptyDir: {}
+  extraVolumeMounts:
+    - name: loki-data
+      mountPath: /var/loki
 read: {replicas: 0}
 write: {replicas: 0}
 backend: {replicas: 0}
