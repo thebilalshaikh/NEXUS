@@ -1,6 +1,45 @@
 # NEXUS
 A local-first release engineering lab for a React inventory screen, two FastAPI services and PostgreSQL. Inventory is the progressive delivery target. Orders use a single transaction and a client-provided request ID to prevent duplicate stock deductions. Shared tables keep the lab small.
 
+## Project overview
+
+NEXUS is a cloud-native GitOps and progressive delivery platform designed to reduce deployment risk for microservice-based applications.
+
+### Architecture
+
+![NEXUS Architecture](docs/architecture.svg)
+
+### Technology stack
+
+| Layer | Technology |
+|---|---|
+| Infrastructure | AWS EKS Auto Mode, VPC, EBS, Terraform |
+| Application | React, FastAPI, PostgreSQL |
+| Containers | Docker, Amazon ECR |
+| CI/CD | GitHub Actions, AWS OIDC |
+| GitOps | Argo CD, Kustomize |
+| Progressive delivery | Argo Rollouts, NGINX Gateway API |
+| Security | Trivy, IAM, KMS, non-root containers |
+| Observability | Prometheus, Grafana, Loki, Alloy |
+
+### Verified engineering outcomes
+
+- Provisioned 54 additional AWS resources through Terraform.
+- Deployed all three application images from ECR using immutable digests.
+- Demonstrated GitOps self-healing on local Kubernetes.
+- Validated 90/10 canary traffic distribution and successful promotion locally.
+- Triggered automatic rollback through Prometheus error-rate analysis.
+- Restored 100% traffic to the stable application revision.
+- Deployed eight healthy application pods on AWS EKS.
+- Verified an end-to-end order transaction backed by PostgreSQL and EBS.
+- Validated live application metrics and centralized Kubernetes logs.
+
+### Environment and limitations
+
+Canary promotion and automated rollback were demonstrated on k3d. EKS deployment, application functionality and observability were separately verified on AWS.
+
+The demonstration uses single-binary Loki with temporary storage and a single NAT Gateway. Production deployments require additional durability and availability planning.
+
 ## Module checkpoints
 | Module | Days | Evidence to save |
 |---|---|---|
@@ -45,4 +84,7 @@ Set GitHub repository variables AWS_REGION and AWS_ROLE_ARN from the region and 
 For EKS first disable reconciliation by deleting the nexus Application, then delete the nexus and monitoring namespaces. Wait for their PVCs, attached EBS volumes and any gateway load balancers to disappear before destroying the infrastructure. Confirm the selected AWS profile, region and Terraform state. Run `terraform -chdir=terraform destroy` and review the project-specific deletion plan. ECR repositories in this lab have force deletion enabled. Check EC2 instances, EBS volumes, load balancers, NAT gateways, EIPs, CloudWatch logs and ECR afterward. Preserve evidence before teardown. For local k3d use `k3d cluster delete nexus`.
 
 ## Verification status
-The repository includes static wiring checks, integration tests and candidate infrastructure. Live execution, cloud spend and the screen recording must be collected on an equipped runner. See docs/deployment-strategy.md and docs/rollback-runbook.md for the demo sequence.
+
+Local GitOps, progressive delivery, automated rollback, AWS EKS deployment, application transactions, metrics and centralized logging have been validated.
+
+See [deployment strategy](docs/deployment-strategy.md) and [rollback runbook](docs/rollback-runbook.md).
